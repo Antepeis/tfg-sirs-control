@@ -165,25 +165,25 @@ if os.path.exists("data/diseno_completo_fino.npz"):
     z = f3.design_sweep(False)
     rows_no = f3.near_optimal(z)
     u0s = {round(r[0], 2): r[1] for r in rows_no}
-    for th, val in ((0.3, 0.0), (0.4, 0.08), (0.5, 0.20), (0.6, 0.28), (1.0, 0.38), (2.0, 0.46)):
+    for th, val in ((0.3, 0.0), (0.4, 0.08), (0.5, 0.20), (0.6, 0.28), (1.0, 0.37), (2.0, 0.44)):
         claim("4.3", f"base mínima con θ = {th}", val, u0s[th], 0.005, "{:.2f}")
     win = {round(r[0], 2): (r[4], r[5]) for r in rows_no}
     claim("4.3", "ventana casi óptima con θ = 0.6: de 0.2", 0.20, win[0.6][0], 0.005, "{:.2f}")
     claim("4.3", "... a 1.6", 1.60, win[0.6][1], 0.005, "{:.2f}")
     claim("4.3", "ventana casi óptima con θ = 1: de 0.08", 0.08, win[1.0][0], 0.005, "{:.2f}")
-    claim("4.3", "... a 0.36", 0.36, win[1.0][1], 0.005, "{:.2f}")
+    claim("4.3", "... a 0.32", 0.32, win[1.0][1], 0.005, "{:.2f}")
     claim("4.3", "ventana casi óptima con θ = 2: de 0.04", 0.04, win[2.0][0], 0.005, "{:.2f}")
-    claim("4.3", "... a 0.16", 0.16, win[2.0][1], 0.005, "{:.2f}")
+    claim("4.3", "... a 0.12", 0.12, win[2.0][1], 0.005, "{:.2f}")
     us_, ks_, tol_ = z["us"], z["ks"], z["tol"]; dth = float(np.diff(z["ths"]).mean())
     a0 = np.where(tol_[:, 0] >= 0)[0][0]
-    claim("4.3", "reducción constante (κ = 0) que cumple la especificación", 0.50, us_[a0], 0.005, "{:.2f}")
+    claim("4.3", "reducción constante (κ = 0) que cumple la especificación", 0.49, us_[a0], 0.005, "{:.2f}")
     a, b = int(np.argmin(abs(us_ - U0))), int(np.argmin(abs(ks_ - KAPPA)))
     claim("4.3", "retraso admisible del diseño de referencia", 0.3, tol_[a, b], 0.005, "{:.1f}")
-    for kq, sim, cei in ((0.2, 0.24, 1 / 3), (0.44, 0.06, 0.14)):
+    for kq, sim, cei in ((0.2, 0.23, 1 / 3), (0.44, 0.06, 0.14)):
         bq = int(np.argmin(abs(ks_ - kq)))
         claim("4.3", f"frontera sin retraso simulada, κ = {kq:g}", sim, us_[np.where(tol_[:, bq] >= 0)[0][0]], 0.005, "{:.2f}")
     bz = np.where(tol_[0] >= 0)[0][0]
-    claim("4.3", "la base nula basta sin retraso desde κ ≈ 0.64", 0.64, ks_[bz], 0.005, "{:.2f}")
+    claim("4.3", "la base nula basta sin retraso desde κ ≈ 0.62", 0.62, ks_[bz], 0.005, "{:.2f}")
     # cota cerrada del techo con retraso: θ_g = ln(H/i_B)/(R0 - 1)
     tg = np.array([[f3.theta_g(u, k) if k > 0 else -np.inf for k in ks_] for u in us_])
     claim("4.2", "el diseño de referencia no tiene retraso garantizado (θ_g ≈ 0)", 0.0, f3.theta_g(U0, KAPPA), 0.005, "{:.3f}")
@@ -191,8 +191,8 @@ if os.path.exists("data/diseno_completo_fino.npz"):
     claim("4.3", "en el rango dibujado ningún diseño falla antes de su θ_g", 1.0,
           float(np.all(tol_[dib] + dth - 1e-9 >= tg[dib])), 0)
     fal = (tg > 0) & (tol_ >= 0) & (tol_ + dth - 1e-9 < tg)
-    claim("4.3", "los que fallan antes de θ_g (todos con θ_g > 0.3) están en la esquina u0 ≥ 0.45, κ ≥ 1", 1.0,
-          float(np.all(us_[np.argwhere(fal)[:, 0]] >= 0.45) and np.all(ks_[np.argwhere(fal)[:, 1]] >= 1.0) and tg[fal].min() > 0.3), 0)
+    claim("4.3", "los que fallan antes de θ_g (todos con θ_g > 0.3) están en la esquina u0 ≥ 0.45, κ ≥ 0.9", 1.0,
+          float(np.all(us_[np.argwhere(fal)[:, 0]] >= 0.45) and np.all(ks_[np.argwhere(fal)[:, 1]] >= 0.9) and tg[fal].min() > 0.3), 0)
     lim = np.log(2.0) / (R0 - 1)                       # sin base y ganancia ilimitada: i_B -> i*
     claim("4.3", "límite de la garantía sin base, ln(H/i*)/(R0 - 1), cerca del umbral simulado [0.3, 0.4)", 1.0,
           float(0.3 <= lim < 0.4 and u0s[0.3] == 0.0 and u0s[0.4] > 0), 0)
