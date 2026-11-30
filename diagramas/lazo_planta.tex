@@ -1,0 +1,17 @@
+\documentclass[border=2pt]{standalone}
+\input{comun}
+\begin{document}
+\begin{tikzpicture}
+  \node[bloque] (osc) {$\dfrac{b}{\lambda^2+b\,\lambda+b}$};
+  \node[nota, above=1pt of osc] {oscilador};
+  \node[bloque, below=1.0cm of osc] (ret) {$K(\lambda)$};
+  \node[nota, below=1pt of ret] {retorno de la inmunidad};
+  \coordinate (der) at ($(osc.east)+(1.5,0)$);
+  \coordinate (izq) at ($(osc.west)+(-1.5,0)$);
+  \draw[sen] (osc.east) -- node[above, pos=0.55] {$\eta$} ($(der)+(0.6,0)$);
+  \draw[sen] (der) |- (ret.east);
+  \fill (der) circle (1.7pt);
+  \draw[thick] (ret.west) -| (izq);
+  \draw[sen] (izq) -- node[above] {$\delta W$} (osc.west);
+\end{tikzpicture}
+\end{document}
