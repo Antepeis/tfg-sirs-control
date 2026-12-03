@@ -48,7 +48,10 @@ Los diagramas de bloques (figuras 4, 10 y 13) son TikZ y están en `diagramas/`.
 | 3 | `1_01_nucleos` | 12 | `2_3_transitorios` |
 | 5 | `1_04_fasores` | 14 | `3_0_curva_planta` |
 | 6 | `1_07_re_vs_tau` | 15 | `3_1_margen_lineal` |
-| 7 | `1_08_mapa_regimenes` | 16 | `3_5_mecanismo_retraso` |
-| 8 | `1_09_ciclo_planta` | 17 | `3_2_mapa_global` |
-| 9 | `2_1_erradicar_vs_estabilizar` | 18 | `3_6_mapa_diseno` |
-| | | 19 | `3_3_precio_retraso` |
+| 7 | `1_08_mapa_regimenes` | 16 | `3_2_mapa_global` |
+| 8 | `1_09_ciclo_planta` | 17 | `3_6_mapa_diseno` |
+| 9 | `2_1_erradicar_vs_estabilizar` | 18 | `3_3_precio_retraso` |
+
+`fig_cap3.py` genera también `3_5_mecanismo_retraso`, que ya no figura en la memoria.
+
+El código se ha desarrollado con la asistencia de Claude (Anthropic) como herramienta, bajo la dirección y supervisión del autor.

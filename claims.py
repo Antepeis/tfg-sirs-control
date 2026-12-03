@@ -154,7 +154,7 @@ if os.path.exists(f"data/mapa_u0_{U0:.2f}_fino.npz"):
     claim("4.2", "diseño de referencia: respeta H y converge hasta θ ≈ 0.3", 0.3, tol(z["conv"][j] & z["okH"][j]), 0.06)
     cm = np.array([tol(z["conv"][q]) for q in range(len(z["ks"]))])
     claim("4.2", "el intervalo de convergencia se cierra hacia θ ≈ 2 (último θ de la rejilla)", 2.0, np.nanmax(cm), 0.11)
-# figura 17: la franja gris bajo el margen es convergencia lenta cerca de la ganancia mínima y coexistencia con ganancias intermedias
+# figura 16: la franja gris bajo el margen es convergencia lenta cerca de la ganancia mínima y coexistencia con ganancias intermedias
 r5 = delta.switch_on_batch(R0, TAU, [(U0, 0.2, 1.3), (U0, 0.3, 2.0), (U0, KAPPA, 2.8)], nphase=8, T_after=500.0, umax=UMAX)
 r25 = delta.switch_on_batch(R0, TAU, [(U0, 0.2, 1.3), (U0, 0.3, 2.0), (U0, KAPPA, 2.8)], nphase=8, T_after=2500.0, umax=UMAX)
 claim("4.2", "κ = 0.2, θ = 1.3 (bajo el margen): no converge en 500 periodos...", 1.0, float(r5["dev"][0].max() > 0.05), 0)
@@ -216,7 +216,7 @@ if os.path.exists("data/diseno_completo_fino.npz"):
         r = delta.switch_on_batch(R0, TAU, [(0.0, kq, th) for th in thq], nphase=8, T_after=500.0, umax=UMAX)
         okq = (r["dev"].max(1) < 0.05) & (r["new_peak"].max(1) / I_STAR <= 2.0)
         adm = thq[np.argmin(okq)] - 0.05 if not okq.all() else thq[-1]
-        claim("4.3", f"base nula con κ = {kq:g}: admisible hasta θ = 0.40 (pie de la figura 19)", 0.40, adm, 0.005, "{:.2f}")
+        claim("4.3", f"base nula con κ = {kq:g}: admisible hasta θ = 0.40 (pie de la figura 18)", 0.40, adm, 0.005, "{:.2f}")
     # la reducción constante 0.49 frente a 0.46: con 0.47 y 0.48 las olas respetan H, pero la convergencia es lenta
     r5 = delta.switch_on_batch(R0, TAU, [(0.47, 0.0, 0.0), (0.48, 0.0, 0.0)], nphase=8, T_after=500.0, umax=UMAX)
     r3 = delta.switch_on_batch(R0, TAU, [(0.47, 0.0, 0.0), (0.48, 0.0, 0.0)], nphase=8, T_after=3000.0, umax=UMAX)
