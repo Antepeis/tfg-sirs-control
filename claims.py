@@ -86,7 +86,7 @@ claim("3.1", "... es decir, R0' ≈ 1.6", 1.6, R0 * (1 - u_free), 0.02)
 from scipy.signal import find_peaks
 _, i0r, _ = controlled(R0, TAU, U0)
 t_on, Dur, Tpost = cyc["t_ref"], 100.0, 160.0
-te, se, ie, _ = delta.simulate(delta.params(R0, TAU, u0=0.8, kappa=0.0, i0=1.0, umax=1.0,
+te, se, ie, _ = delta.simulate(delta.params(R0, TAU, u0=0.7, kappa=0.0, i0=1.0, umax=1.0,
                                             t_on=t_on, t_off=t_on + Dur), t_on + Dur + Tpost)
 ts, ss, is_, _ = delta.simulate(delta.params(R0, TAU, U0, KAPPA, i0r, UMAX, t_on=t_on, t_off=t_on + Dur),
                                 t_on + Dur + Tpost)
@@ -94,12 +94,12 @@ ae, as_ = te > t_on + Dur, ts > t_on + Dur
 claim("3.1", "erradicar: s llega a ~1 mientras dura la medida", 1.0, se[(te > t_on) & (te < t_on + Dur)].max(), 0.005)
 claim("3.1", "erradicar y levantar: rebrote de más de cinco veces i*", 1.0, float(ie[ae].max() / I_STAR > 5), 0)
 t_reb = te[ae][np.argmax(ie[ae])] - t_on - Dur
-claim("3.1", "... con su pico a ~23 periodos de levantar la medida", 23, t_reb, 1, "{:.0f}")
+claim("3.1", "... con su pico a ~10 periodos de levantar la medida", 10, t_reb, 1, "{:.0f}")
 pk2, _ = find_peaks(is_[as_]); pv = is_[as_][pk2] / I_STAR; tv = ts[as_][pk2] - t_on - Dur
 k_H = int(np.argmax(pv > 2.0))
 claim("3.1", "estabilizar y levantar: la primera ola por encima de H es la cuarta", 4, k_H + 1, 0, "{:.0f}")
 claim("3.1", "... a unos cincuenta periodos de levantar la medida", 50, tv[k_H], 3, "{:.0f}")
-claim("3.1", "... el doble de lo que tarda el rebrote", 2.0, tv[k_H] / t_reb, 0.2, "{:.2f}")
+claim("3.1", "... mucho después que el rebrote", 1.0, float(tv[k_H] > 3 * t_reb), 0)
 claim("3.3", "base que exige el techo con κ = 0.2: un tercio", 1 / 3, u0_for_H(R0, TAU, 0.2, 2 * I_STAR), 0.01)
 claim("3.3", "base que exige el techo con κ = 0.45 (diseño de referencia)", 0.14, u0_for_H(R0, TAU, 0.45, 2 * I_STAR), 0.005)
 claim("3.3", "base nula para κ ≥ 2/3", 0.0, u0_for_H(R0, TAU, 2 / 3 + 1e-6, 2 * I_STAR), 1e-6)
@@ -154,6 +154,15 @@ if os.path.exists(f"data/mapa_u0_{U0:.2f}_fino.npz"):
     claim("4.2", "diseño de referencia: respeta H y converge hasta θ ≈ 0.3", 0.3, tol(z["conv"][j] & z["okH"][j]), 0.06)
     cm = np.array([tol(z["conv"][q]) for q in range(len(z["ks"]))])
     claim("4.2", "el intervalo de convergencia se cierra hacia θ ≈ 2 (último θ de la rejilla)", 2.0, np.nanmax(cm), 0.11)
+# figura 17: la franja gris bajo el margen es convergencia lenta cerca de la ganancia mínima y coexistencia con ganancias intermedias
+r5 = delta.switch_on_batch(R0, TAU, [(U0, 0.2, 1.3), (U0, 0.3, 2.0), (U0, KAPPA, 2.8)], nphase=8, T_after=500.0, umax=UMAX)
+r25 = delta.switch_on_batch(R0, TAU, [(U0, 0.2, 1.3), (U0, 0.3, 2.0), (U0, KAPPA, 2.8)], nphase=8, T_after=2500.0, umax=UMAX)
+claim("4.2", "κ = 0.2, θ = 1.3 (bajo el margen): no converge en 500 periodos...", 1.0, float(r5["dev"][0].max() > 0.05), 0)
+claim("4.2", "... pero sí en 2500 (convergencia lenta)", 1.0, float(r25["dev"][0].max() < 0.05), 0)
+claim("4.2", "κ = 0.3, θ = 2 y κ = 0.45, θ = 2.8: la oscilación sigue tras 2500 periodos (coexistencia)", 1.0,
+      float(np.all(r25["dev"][1:].max(1) > 1.0)), 0)
+claim("4.1", "con una base que estabiliza la planta (u0 = 0.55) y κ = 0.02, el margen es infinito", 1.0,
+      float(np.isinf(st.theta_c(R0, D, 0.55, 0.02))), 0)
 if LARGO:
     r = delta.switch_on_batch(R0, TAU, [(U0, KAPPA, 2.2), (U0, KAPPA, 2.6)], nphase=2, T_after=3000.0)
     claim("4.2", "coexistencia: con θ = 2.2 la oscilación sigue tras 3000 periodos (máx |i/i0-1|)", 4.5, r["dev"][0].max(), 0.3)
@@ -196,5 +205,27 @@ if os.path.exists("data/diseno_completo_fino.npz"):
     lim = np.log(2.0) / (R0 - 1)                       # sin base y ganancia ilimitada: i_B -> i*
     claim("4.3", "límite de la garantía sin base, ln(H/i*)/(R0 - 1), cerca del umbral simulado [0.3, 0.4)", 1.0,
           float(0.3 <= lim < 0.4 and u0s[0.3] == 0.0 and u0s[0.4] > 0), 0)
+    # los que fallan antes de θ_g no superan H: dejan de converger al alcanzar su margen lineal, menor que θ_g
+    tcf = np.array([st.theta_c(R0, D, us_[p], ks_[q]) for p, q in np.argwhere(fal)])
+    tlf = tol_[fal]
+    claim("4.3", "... y en todos ellos θc < θ_g y la tolerancia simulada es θc a un paso de la rejilla", 1.0,
+          float(np.all(tcf < tg[fal]) and np.all(tlf <= tcf + 1e-9) and np.all(tcf < tlf + dth + 0.01)), 0)   # junto al margen la convergencia es muy lenta
+    # ganancias por encima del barrido, sin base: la base nula sigue admisible con θ = 0.4, no con θ = 0.45
+    thq = np.round(np.arange(0.0, 0.451, 0.05), 2)
+    for kq in (5.0, 10.0):
+        r = delta.switch_on_batch(R0, TAU, [(0.0, kq, th) for th in thq], nphase=8, T_after=500.0, umax=UMAX)
+        okq = (r["dev"].max(1) < 0.05) & (r["new_peak"].max(1) / I_STAR <= 2.0)
+        adm = thq[np.argmin(okq)] - 0.05 if not okq.all() else thq[-1]
+        claim("4.3", f"base nula con κ = {kq:g}: admisible hasta θ = 0.40 (pie de la figura 19)", 0.40, adm, 0.005, "{:.2f}")
+    # la reducción constante 0.49 frente a 0.46: con 0.47 y 0.48 las olas respetan H, pero la convergencia es lenta
+    r5 = delta.switch_on_batch(R0, TAU, [(0.47, 0.0, 0.0), (0.48, 0.0, 0.0)], nphase=8, T_after=500.0, umax=UMAX)
+    r3 = delta.switch_on_batch(R0, TAU, [(0.47, 0.0, 0.0), (0.48, 0.0, 0.0)], nphase=8, T_after=3000.0, umax=UMAX)
+    claim("4.3", "reducción constante 0.47 y 0.48: ninguna ola nueva supera H", 1.0,
+          float(np.all(r5["new_peak"].max(1) / I_STAR < 2.0)), 0)
+    claim("4.3", "... no convergen en 500 periodos", 1.0, float(np.all(r5["dev"].max(1) > 0.05)), 0)
+    claim("4.3", "... y sí en 3000", 1.0, float(np.all(r3["dev"].max(1) < 0.05)), 0)
+    lw = st.dominant(R0, D, 0.48, 0.0)
+    claim("4.3", "un cuarto del periodo de la oscilación lenta (u0 = 0.48) supera el mayor retraso estudiado, 3", 1.0,
+          float(2 * np.pi / lw.imag / 4 > 3.0), 0)
 
 print(f"\n{sum(rows)}/{len(rows)} cifras coinciden con el texto.")

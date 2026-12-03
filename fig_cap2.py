@@ -46,7 +46,7 @@ def fig_eradication(cyc):
     """Erradicar frente a estabilizar: las dos políticas activas durante el mismo tiempo y levantadas a la vez."""
     from scipy.signal import find_peaks
     t_on, Dur, Tpost = cyc["t_ref"], 100.0, 160.0
-    pe = delta.params(R0, TAU, u0=0.8, kappa=0.0, i0=1.0, umax=1.0, t_on=t_on, t_off=t_on + Dur)
+    pe = delta.params(R0, TAU, u0=0.7, kappa=0.0, i0=1.0, umax=1.0, t_on=t_on, t_off=t_on + Dur)
     t, s, i, u = delta.simulate(pe, t_on + Dur + Tpost)
     t2, s2, i2, u2 = delta.simulate(dict(ctrl(U0, KAPPA), t_on=t_on, t_off=t_on + Dur), t_on + Dur + Tpost)
     fig, (a1, a2) = plt.subplots(2, 1, figsize=(7.2, 5.6), sharex=True,
@@ -55,7 +55,7 @@ def fig_eradication(cyc):
     for a in (a1, a2):
         a.axvspan(0, Dur, color=P["gray"], alpha=0.12)
     a1.text(Dur / 2, 9, "medidas activas", ha="center", color=P["gray"], fontsize=10)
-    a1.semilogy(t[w] - t_on, i[w] / I_STAR, color=P["crimson"], lw=1.6, label="erradicar: $u=0.8$")
+    a1.semilogy(t[w] - t_on, i[w] / I_STAR, color=P["crimson"], lw=1.6, label="erradicar: $u=0.7$")
     a1.semilogy(t2[w] - t_on, i2[w] / I_STAR, color=P["blue"], lw=1.6, label=rf"estabilizar: $u_0={U0:.2f}$, $\kappa={KAPPA:.2f}$")
     a1.axhline(H_MAIN, color=P["ink"], ls=(0, (5, 3)), lw=1); a1.text(-22, H_MAIN * 1.6, "$H$")
     a1.axhline(1, color=P["gray"], ls=":", lw=1); a1.text(-22, 0.25, r"$i^\ast$", color=P["gray"])
@@ -89,10 +89,11 @@ def fig_curve_H():
     fig, ax = plt.subplots(figsize=(6.6, 4.6))
     u_stab = np.interp(ks, km[::-1], us[::-1], right=0.0)   # menor base con κ > κ_min(u0)
     ax.fill_between(ks, np.maximum(uH[H_MAIN], u_stab), 0.6, color=P["blue"], alpha=0.12,
-                    label=r"admisible ($H=2i^\ast$)")
+                    label=r"techo por debajo de $H=2i^\ast$")
     ax.plot(ks, uH[H_MAIN], color=P["blue"], lw=2, label=r"base mínima, $H=2i^\ast$")
     ax.plot(ks, uH[H_SENS], color=P["blue"], lw=1.4, ls=(0, (5, 3)), label=r"base mínima, $H=1.5i^\ast$")
-    ax.plot(km, us, color=P["crimson"], lw=2, label=r"estabilidad: $\kappa=\kappa_{\min}(u_0)$")
+    sel = us < u_free
+    ax.plot(km[sel], us[sel], color=P["crimson"], lw=2, label=r"estabilidad: $\kappa=\kappa_{\min}(u_0)$")
     ax.plot([KAPPA], [U0], "o", ms=7, mfc=P["gold"], mec=P["ink"], mew=0.8, zorder=5)
     ax.annotate("diseño de\nreferencia", xy=(KAPPA, U0), xytext=(0.27, 0.035), ha="left",
                 fontsize=10, arrowprops=dict(arrowstyle="-", lw=0.8))

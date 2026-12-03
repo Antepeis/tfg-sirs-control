@@ -150,7 +150,7 @@ def fig_margin():
         ks = km + (1.2 - km) * np.linspace(0, 1, 420) ** 1.6
         th = np.array([0.0] + [st.theta_c(R0, D, u0, k) for k in ks[1:]])
         design = u0 == U0
-        jumps = np.where(np.diff(th) < -0.15)[0]
+        jumps = np.where(np.diff(th) < -0.05)[0]
         segs = np.split(np.arange(len(ks)), jumps + 1)
         for n, sg in enumerate(segs):
             ax.plot(ks[sg], th[sg], color=c, lw=2.2 if design else 1.2, alpha=1 if design else 0.8,
@@ -371,7 +371,7 @@ def fig_design_map(z):
                 color=P["ink"], ha="right", va="center",
                 bbox=dict(boxstyle="round,pad=0.15", fc="white", ec="none", alpha=0.85))
     ax.legend([Line2D([], [], color=P["crimson"], lw=1.5, ls=(0, (5, 3)))],
-              [r"retraso garantizado $\theta_g$ (cota cerrada)"], loc="upper right", fontsize=9.5,
+              [r"retraso garantizado $\theta_g$"], loc="upper right", fontsize=9.5,
               framealpha=0.95, edgecolor="none")
     cb = fig.colorbar(pm, ax=ax, pad=0.02, ticks=[(a + b) / 2 for a, b in zip(edges[:-1], edges[1:])])
     cb.ax.set_yticklabels(labels); cb.ax.tick_params(length=0)
