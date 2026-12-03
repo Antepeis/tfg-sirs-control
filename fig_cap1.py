@@ -71,7 +71,7 @@ def fig_sir_phase():
                 arrowprops=dict(arrowstyle="-|>,head_width=0.4,head_length=0.8", color=P["crimson"], lw=1.6))
     i_max = 1 - (1 + np.log(R0)) / R0
     ax.plot([1 / R0], [i_max], "o", ms=6, mfc=P["crimson"], mec="white", mew=1)
-    ax.text(1 / R0 + 0.02, i_max + 0.015, r"$i_{\max}$", color=P["crimson"], fontsize=12)
+    ax.text(1 / R0 + 0.02, i_max + 0.015, r"$i_{\mathrm{máx}}$", color=P["crimson"], fontsize=12)
     s_inf = brentq(lambda x: x - np.log(x) / R0 - 1, 1e-6, 1 / R0)
     ax.plot([s_inf], [0], "o", ms=6, mfc=P["crimson"], mec="white", mew=1, clip_on=False, zorder=5)
     ax.text(s_inf - 0.015, 0.02, r"$s_\infty$", color=P["crimson"], fontsize=12, ha="right")

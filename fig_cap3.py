@@ -108,7 +108,7 @@ def fig_plant_curve():
         ax.plot(r * np.cos(phi), r * np.sin(phi), zorder=1,
                 color=P["crimson"] if design else P["gray"], lw=1.4 if design else 1.0,
                 ls="-" if design else (0, (4, 3)))
-        lab = r"$\kappa_{\min}$" if kap == km else rf"$\kappa={kap:g}$"
+        lab = r"$\kappa_{\mathrm{mín}}$" if kap == km else rf"$\kappa={kap:g}$"
         ang = np.radians(135)                                   # todas sobre un mismo rayo,
         rr = r + 0.085                                          # en el hueco por fuera de su circunferencia
         ax.text(rr * np.cos(ang), rr * np.sin(ang), lab, fontsize=10.5,
@@ -145,7 +145,7 @@ def fig_margin():
     ax.grid(False)
     rows = []
     TH_LINE = 2.0
-    for u0, c in ((0.05, P["teal"]), (0.25, P["gold"]), (U0, P["blue"])):
+    for u0, c in ((0.05, P["teal"]), (U0, P["blue"]), (0.25, P["gold"])):
         km = st.kappa_min(R0, D, u0)
         ks = km + (1.2 - km) * np.linspace(0, 1, 420) ** 1.6
         th = np.array([0.0] + [st.theta_c(R0, D, u0, k) for k in ks[1:]])
@@ -342,7 +342,7 @@ def fig_design_map(z):
     from scipy.optimize import brentq
     us, ks, tol = z["us"], z["ks"], z["tol"]
     edges = [-0.05, 0.05, 0.15, 0.25, 0.45, 0.95, 1.95, 2.95, 4.0]
-    labels = ["0", "0.1", "0.2", "0.3–0.4", "0.5–0.9", "1–1.9", "2–2.9", r"$\geq 3$"]
+    labels = ["0", "0.05–0.1", "0.15–0.2", "0.25–0.4", "0.45–0.9", "0.95–1.9", "1.95–2.9", "2.95–3"]
     base = plt.get_cmap("YlGnBu")
     cmap = ListedColormap([base(x) for x in np.linspace(0.08, 0.95, len(labels))]); cmap.set_bad("#d6d6d6")
     norm = BoundaryNorm(edges, cmap.N)
