@@ -209,7 +209,7 @@ def fig_map(recompute):
     for j in jmp:
         ax.plot(kk[j:j + 2], thc[j:j + 2], color=P["crimson"], lw=1, ls=":")
     ax.axvline(KAPPA, color=P["crimson"], lw=0.8, ls=(0, (2, 2)), alpha=0.7)
-    ax.text(KAPPA + 0.008, 3.22, "referencia", color=P["crimson"], fontsize=9.5, va="top")
+    ax.text(KAPPA - 0.006, 2.02, "referencia", color=P["crimson"], fontsize=9.5, rotation=90, ha="right", va="bottom")
     kH = brentq_kappa_H(U0)
     from matplotlib.patches import Patch
     from matplotlib.lines import Line2D
